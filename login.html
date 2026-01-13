@@ -1,0 +1,183 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нэвтрэх - NOVA VISUALISM</title>
+    <style>
+        /* CSS ХЭСЭГ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
+                              url('https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #007aff;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #007aff;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .footer-text {
+            margin-top: 25px;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .footer-text a {
+            color: #007aff;
+            text-decoration: none;
+        }
+
+        .footer-text a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <h1>Нэвтрэх</h1>
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="loginEmail">И-мэйл хаяг</label>
+                <input type="email" id="loginEmail" placeholder="example@nova.mn" required>
+            </div>
+            <div class="input-group">
+                <label for="loginPass">Нууц үг</label>
+                <input type="password" id="loginPass" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="login-btn">НЭВТРЭХ</button>
+        </form>
+
+        <div class="footer-text">
+            Бүртгэл байхгүй юу? <a href="register.html">Бүртгүүлэх</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPass').value.trim();
+
+            // 1. АДМИН ШАЛГАХ
+            const ADMIN_EMAIL = "admin@nova.mn";
+            const ADMIN_PASS = "nova2026";
+
+            if (email === ADMIN_EMAIL && password === ADMIN_PASS) {
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userRole', 'admin');
+                // main.html-тэй нийцүүлж 'user' түлхүүр үгээр хадгалав
+                localStorage.setItem('user', JSON.stringify({ name: "Admin", email: email }));
+                
+                alert("Админ амжилттай нэвтэрлээ!");
+                window.location.replace('admin.html');
+                return; 
+            }
+
+            // 2. ЭНГИЙН ХЭРЭГЛЭГЧ ШАЛГАХ
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const foundUser = users.find(u => u.email.trim() === email && u.password.trim() === password);
+
+            if (foundUser) {
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userRole', 'user');
+                // main.html-тэй нийцүүлж 'user' түлхүүр үгээр хадгалав
+                localStorage.setItem('user', JSON.stringify(foundUser));
+
+                alert("Амжилттай нэвтэрлээ!");
+                window.location.replace('user.html'); 
+            } else {
+                alert("И-мэйл эсвэл нууц үг буруу байна!");
+            }
+        });
+
+        // Нэвтэрсэн үед login хуудсыг алгасах
+        window.onload = function() {
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                const role = localStorage.getItem('userRole');
+                window.location.replace(role === 'admin' ? 'admin.html' : 'user.html');
+            }
+        }
+    </script>
+
+</body>
+</html>

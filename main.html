@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA VISUALISM</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="floating-header">
+  <a href="main.html" class="logo-container">
+    <img src="logo.png" alt="Logo" class="logo-img">
+    <span class="site-title">NOVA VISUALISM</span>
+  </a>
+  <nav>
+    <a href="main.html" class="hover-link">Нүүр</a>
+    <a href="order.html" class="hover-link">Үйлчилгээ</a>
+    
+    <div id="auth-section" style="display: flex; align-items: center; gap: 15px;">
+      <a href="login.html" class="hover-link">Нэвтрэх</a>
+      <a href="register.html" class="register-btn">Бүртгүүлэх</a>
+    </div>
+
+    <div id="user-section" class="dropdown" style="display: none;">
+      <a href="#" class="hover-link user-btn" id="nav-display-name">Миний бүртгэл</a>
+      <div class="dropdown-content">
+        <div class="user-info-header">
+          <p id="nav-user-name" class="user-name"></p>
+          <p id="nav-user-email" class="user-email"></p>
+        </div>
+        <hr>
+        <a href="#" id="profile-link" class="drop-item"><span class="original">Удирдах хэсэг</span></a>
+        <a href="#" class="drop-item"><span class="original">Тохиргоо</span></a>
+        <a href="#" onclick="logout()" class="drop-item logout"><span class="original">Гарах</span></a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>NOVA VISUALISM</h1>
+      <p>Мөч бүрийг мөнхлөх гэрэл зураг болон видео бүтээлүүд</p>
+      <div class="hero-btns">
+        <a href="order.html" class="btn-primary">Захиалга өгөх</a>
+        <a href="#" class="btn-secondary">Бидний ажил</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="footer-container">
+    <div class="footer-brand">
+      <a href="main.html" class="footer-logo">
+        <img src="logo.png" alt="Logo">
+        <span>NOVA VISUALISM</span>
+      </a>
+      <p>Бид таны мартагдашгүй мөчүүдийг хамгийн дээд чанартайгаар гэрэл зураг болон видео бичлэгт буулгана.</p>
+    </div>
+
+    <div class="footer-links">
+      <h3>Үйлчилгээ</h3>
+      <ul>
+        <li><a href="order.html">Хурим & Эвент</a></li>
+        <li><a href="order.html">Зар сурталчилгаа</a></li>
+        <li><a href="order.html">Төгсөлтийн зураг</a></li>
+        <li><a href="order.html">Сургуулийн зураг авалт</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-links">
+      <h3>Тусламж</h3>
+      <ul>
+        <li><a href="terms.html">Үйлчилгээний нөхцөл</a></li>
+        <li><a href="main.html">Бидний тухай</a></li>
+        <li><a href="order.html">Захиалга өгөх</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-contact">
+      <h3>Холбоо барих</h3>
+      <p>Утас: 90022231</p>
+      <p>Мэйл: nova.visualism@gmail.com</p>
+      <div class="social-icons">
+        <a href="https://www.instagram.com/nova.visualism/" target="_blank">Instagram</a>
+        <a href="#">Facebook</a>
+      </div>
+    </div>
+  </div>
+  
+  <div class="footer-bottom">
+    <p>&copy; 2026 NOVA VISUALISM. Бүх эрх хуулиар хамгаалагдсан.</p>
+  </div>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    const userJson = localStorage.getItem('user');
+    const userRole = localStorage.getItem('userRole');
+
+    const authSection = document.getElementById('auth-section');
+    const userSection = document.getElementById('user-section');
+    const navName = document.getElementById('nav-user-name');
+    const navEmail = document.getElementById('nav-user-email');
+    const profileLink = document.getElementById('profile-link');
+    const navDisplayName = document.getElementById('nav-display-name');
+
+    if (isLoggedIn === 'true' && userJson) {
+        const user = JSON.parse(userJson);
+        
+        // Нэвтрэх/Бүртгүүлэх хэсгийг нууж, Профайл хэсгийг харуулна
+        if (authSection) authSection.style.display = 'none';
+        if (userSection) userSection.style.display = 'inline-block';
+        
+        // Мэдээллийг бөглөх
+        if (navName) navName.innerText = user.name;
+        if (navEmail) navEmail.innerText = user.email;
+        if (navDisplayName) navDisplayName.innerText = user.name; // Профайл гэхийн оронд нэрийг нь харуулна
+
+        // Эрхээс хамаарч линкийг тохируулах
+        if (userRole === 'admin') {
+            profileLink.href = 'admin.html';
+            profileLink.querySelector('.original').innerText = "Админ самбар";
+        } else {
+            profileLink.href = 'user.html';
+            profileLink.querySelector('.original').innerText = "Миний профайл";
+        }
+    }
+});
+
+function logout() {
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('user');
+    localStorage.removeItem('userRole');
+    window.location.reload();
+}
+</script>
+</body>
+</html>

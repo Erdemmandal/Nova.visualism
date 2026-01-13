@@ -1,0 +1,163 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ Самбар - NOVA VISUALISM</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-main { padding-top: 120px; min-height: 80vh; background: #0e0e0e; }
+    .glass-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .admin-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px; padding: 30px;
+    }
+    .admin-table { width: 100%; border-collapse: collapse; color: white; }
+    .admin-table th, .admin-table td {
+        padding: 15px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .admin-table th { color: #007aff; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+    input[type="file"] { font-size: 0.8rem; color: #888; }
+    .action-btn { 
+        padding: 6px 12px; border-radius: 6px; cursor: pointer; border: none; font-size: 0.8rem; transition: 0.3s;
+    }
+    .save-btn { background: #28a745; color: white; }
+    .delete-btn { background: #dc3545; color: white; margin-left: 5px; }
+  </style>
+</head>
+<body>
+
+<header class="floating-header">
+  <a href="admin.html" class="logo-container">
+    <img src="logo.png" alt="Logo" class="logo-img">
+    <span class="site-title">ADMIN PANEL</span>
+  </a>
+  <nav>
+    <a href="main.html" class="hover-link">Вэбсайт</a>
+    <a href="#" onclick="logout()" class="hover-link">Гарах</a>
+  </nav>
+</header>
+
+<main class="admin-main">
+  <div class="glass-container">
+    <div class="admin-card">
+      <h2 style="margin-bottom: 25px;">Захиалгын удирдлага</h2>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Хэрэглэгч</th>
+            <th>Үйлчилгээ</th>
+            <th>Утас</th>
+            <th>Файл илгээх</th>
+            <th>Үйлдэл</th>
+          </tr>
+        </thead>
+        <tbody id="admin-orders-body">
+          </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="footer-container">
+    <div class="footer-brand">
+      <a href="admin.html" class="footer-logo">
+        <img src="logo.png" alt="Logo">
+        <span>NOVA VISUALISM</span>
+      </a>
+      <p>Бид таны мартагдашгүй мөчүүдийг хамгийн дээд чанартайгаар гэрэл зураг болон видео бичлэгт буулгана.</p>
+    </div>
+
+    <div class="footer-links">
+      <h3>Үйлчилгээ</h3>
+      <ul>
+        <li><a href="order.html">Хурим & Эвент</a></li>
+        <li><a href="order.html">Зар сурталчилгаа</a></li>
+        <li><a href="order.html">Төгсөлтийн зураг</a></li>
+        <li><a href="order.html">Сургуулийн зураг авалт</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-links">
+      <h3>Тусламж</h3>
+      <ul>
+        <li><a href="terms.html">Үйлчилгээний нөхцөл</a></li>
+        <li><a href="main.html">Бидний тухай</a></li>
+        <li><a href="order.html">Захиалга өгөх</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-contact">
+      <h3>Холбоо барих</h3>
+      <p>Утас: 90022231</p>
+      <p>Мэйл: nova.visualism@gmail.com</p>
+      <div class="social-icons">
+        <a href="https://www.instagram.com/nova.visualism/" target="_blank">Instagram</a>
+        <a href="#">Facebook</a>
+      </div>
+    </div>
+  </div>
+  
+  <div class="footer-bottom">
+    <p>&copy; 2026 NOVA VISUALISM. Бүх эрх хуулиар хамгаалагдсан.</p>
+  </div>
+</footer>
+<script>
+function renderAdminOrders() {
+    const orders = JSON.parse(localStorage.getItem('orders')) || [];
+    const tbody = document.getElementById('admin-orders-body');
+    
+    tbody.innerHTML = orders.reverse().map(o => `
+        <tr>
+            <td>${o.userName}<br><small style="color:#666">${o.userEmail}</small></td>
+            <td>${o.category}</td>
+            <td>${o.phone}</td>
+            <td>
+                <input type="file" id="file-${o.id}" accept="image/*">
+                <button class="action-btn save-btn" onclick="uploadFile(${o.id})">Илгээх</button>
+            </td>
+            <td>
+                <button class="action-btn delete-btn" onclick="deleteOrder(${o.id})">Устгах</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function uploadFile(id) {
+    const fileInput = document.getElementById(`file-${id}`);
+    const file = fileInput.files[0];
+    if (!file) return alert("Файл сонгоно уу!");
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        let orders = JSON.parse(localStorage.getItem('orders'));
+        const index = orders.findIndex(o => o.id === id);
+        orders[index].resultLink = e.target.result;
+        localStorage.setItem('orders', JSON.stringify(orders));
+        alert("Амжилттай илгээлээ!");
+        renderAdminOrders();
+    };
+    reader.readAsDataURL(file);
+}
+
+function deleteOrder(id) {
+    if (confirm("Устгах уу?")) {
+        let orders = JSON.parse(localStorage.getItem('orders'));
+        orders = orders.filter(o => o.id !== id);
+        localStorage.setItem('orders', JSON.stringify(orders));
+        renderAdminOrders();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', renderAdminOrders);
+
+function logout() {
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('user');
+    window.location.replace('login.html');
+}
+</script>
+</body>
+</html>

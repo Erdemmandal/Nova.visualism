@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Захиалга өгөх - NOVA VISUALISM</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .order-section { padding: 100px 20px; max-width: 700px; margin: 0 auto; }
+        .order-form {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; margin-bottom: 10px; color: #aaa; font-size: 0.9rem; }
+        
+        /* Checkbox-ийн загвар */
+        .checkbox-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .checkbox-item input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #007aff;
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 10px;
+            outline: none;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #007aff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="order-section">
+        <div class="order-form">
+            <h2 style="text-align: center; margin-bottom: 30px;">Шинэ захиалга илгээх</h2>
+            <form id="orderForm">
+                <div class="form-group">
+                    <label>Үйлчилгээний төрөл</label>
+                    <select id="serviceCategory" required>
+                        <option value="Wedding">Wedding</option>
+                        <option value="Advertising">Advertising</option>
+                        <option value="Event">Event</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Шаардлагатай үйлчилгээ (Олон сонголт боломжтой)</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="checkPhoto" value="Photo"> Photo
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="checkVideo" value="Video"> Video
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Утасны дугаар</label>
+                    <input type="text" id="userPhone" placeholder="88******" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Нэмэлт тайлбар</label>
+                    <textarea id="orderDesc" rows="4" placeholder="Дэлгэрэнгүй мэдээлэл..."></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">ИЛГЭЭХ</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser) {
+        alert("Та захиалга өгөхийн тулд нэвтрэх шаардлагатай!");
+        window.location.href = 'login.html';
+        return;
+    }
+
+    // Photo/Video сонголтыг авах
+    const isPhoto = document.getElementById('checkPhoto').checked;
+    const isVideo = document.getElementById('checkVideo').checked;
+    
+    let services = [];
+    if (isPhoto) services.push("Photo");
+    if (isVideo) services.push("Video");
+
+    if (services.length === 0) {
+        alert("Та ямар үйлчилгээ авахаа сонгоно уу (Photo эсвэл Video)!");
+        return;
+    }
+
+    const newOrder = {
+        id: Date.now(),
+        userEmail: currentUser.email,
+        userName: currentUser.name,
+        phone: document.getElementById('userPhone').value,
+        category: document.getElementById('serviceCategory').value,
+        serviceType: services.join(" + "), // "Photo + Video"
+        details: document.getElementById('orderDesc').value,
+        date: new Date().toLocaleString(),
+        resultLink: null // Админ дараа нь бөглөнө
+    };
+
+    let orders = JSON.parse(localStorage.getItem('orders')) || [];
+    orders.push(newOrder);
+    localStorage.setItem('orders', JSON.stringify(orders));
+
+    alert("Захиалга амжилттай илгээгдлээ!");
+    window.location.href = 'orders.html';
+    });
+    </script>
+</body>
+</html>

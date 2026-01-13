@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Миний захиалгууд - NOVA VISUALISM</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .orders-page { padding: 100px 20px; max-width: 900px; margin: 0 auto; }
+        .order-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-tag {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            border: 1px solid #ffa500;
+            color: #ffa500;
+        }
+        .status-done {
+            border-color: #00ff00;
+            color: #00ff00;
+        }
+        .download-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #007aff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="orders-page">
+        <h1 style="margin-bottom: 40px;">Миний захиалгууд</h1>
+        <div id="myOrdersList">
+            </div>
+    </div>
+
+    <script>
+        function loadMyOrders() {
+            const listContainer = document.getElementById('myOrdersList');
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const allOrders = JSON.parse(localStorage.getItem('orders')) || [];
+
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Зөвхөн тухайн хэрэглэгчийн захиалгыг шүүж авах
+            const myOrders = allOrders.filter(o => o.userEmail === currentUser.email);
+
+            if (myOrders.length === 0) {
+                listContainer.innerHTML = '<p style="color: #666;">Танд одоогоор захиалга байхгүй байна.</p>';
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            myOrders.reverse().forEach(order => {
+                const hasFile = order.resultLink ? true : false;
+                
+                const item = document.createElement('div');
+                item.className = 'order-item';
+                item.innerHTML = `
+                    <div>
+                        <h3 style="margin-bottom: 5px;">${order.category}</h3>
+                        <p style="font-size: 0.8rem; color: #888;">Огноо: ${order.date}</p>
+                        ${hasFile ? 
+                            `<a href="${order.resultLink}" target="_blank" class="download-link">⬇ Файл татах (Бэлэн болсон)</a>` : 
+                            `<p style="font-size: 0.9rem; color: #555; margin-top: 10px;">Файл бэлтгэгдэж байна...</p>`
+                        }
+                    </div>
+                    <div>
+                        <span class="status-tag ${hasFile ? 'status-done' : ''}">
+                            ${hasFile ? 'Дууссан' : 'Боловсруулж буй'}
+                        </span>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        window.onload = loadMyOrders;
+    </script>
+</body>
+</html>

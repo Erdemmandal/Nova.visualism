@@ -1,0 +1,150 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Бүртгүүлэх | NOVA VISUALISM</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Зөвхөн энэ хуудсанд зориулсан тусгай загвар */
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #0e0e0e;
+    }
+    
+    .register-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      padding: 40px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+
+    .register-card h2 {
+      color: #fff;
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    .input-group label {
+      display: block;
+      color: #aaa;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      outline: none;
+      transition: 0.3s;
+      box-sizing: border-box;
+    }
+
+    .input-group input:focus {
+      border-color: #007aff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: #007aff;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+
+    .submit-btn:hover {
+      background: #0056b3;
+      transform: translateY(-2px);
+    }
+
+    .footer-text {
+      text-align: center;
+      margin-top: 20px;
+      color: #777;
+      font-size: 0.9rem;
+    }
+
+    .footer-text a {
+      color: #007aff;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="register-card">
+  <h2>БҮРТГҮҮЛЭХ</h2>
+  <form id="registerForm" onsubmit="handleRegister(event)">
+    <div class="input-group">
+      <label>Бүтэн нэр</label>
+      <input type="text" id="regName" placeholder="Нэрээ оруулна уу" required>
+    </div>
+    <div class="input-group">
+      <label>Цахим шуудан</label>
+      <input type="email" id="regEmail" placeholder="example@mail.com" required>
+    </div>
+    <div class="input-group">
+      <label>Утасны дугаар</label>
+      <input type="tel" id="regPhone" placeholder="99******" required>
+    </div>
+    <div class="input-group">
+      <label>Нууц үг</label>
+      <input type="password" id="regPass" placeholder="********" required>
+    </div>
+    
+    <button type="submit" class="submit-btn">Бүртгэл үүсгэх</button>
+  </form>
+
+  <div class="footer-text">
+    Аль хэдийн бүртгэлтэй юу? <a href="login.html">Нэвтрэх</a>
+  </div>
+</div>
+
+<script>
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById('regName').value;
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPass').value;
+
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+
+    if (users.find(u => u.email === email)) {
+        alert("Энэ и-мэйл хаяг аль хэдийн бүртгэгдсэн байна!");
+        return;
+    }
+
+    users.push({ name, email, password });
+    localStorage.setItem('users', JSON.stringify(users));
+
+    alert("Амжилттай бүртгэгдлээ! Одоо нэвтэрнэ үү.");
+    window.location.href = 'login.html';
+});
+</script>
+
+</body>
+</html>
